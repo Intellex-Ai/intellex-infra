@@ -1,0 +1,24 @@
+# Supabase/SQL
+supabase/.branches
+
+# Terraform/Pulumi
+.terraform
+terraform.tfstate*
+*.tfvars
+*.tfvars.json
+.terragrunt-cache
+.pulumi
+*.pulumi*
+
+# Python/Node helpers
+node_modules
+.venv
+venv
+
+# General
+.DS_Store
+.env
+.env.*
+.idea
+.vscode
+tmp
