@@ -1,0 +1,23 @@
+name: Validate Supabase Migrations & Policies
+
+on:
+  pull_request:
+    paths:
+      - 'supabase/**'
+      - 'scripts/validate_policies.sh'
+  workflow_dispatch: {}
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+
+      - name: Dry-run validate migrations/policies
+        run: bash scripts/validate_policies.sh
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DEV_DB_URL }}
+

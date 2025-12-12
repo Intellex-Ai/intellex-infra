@@ -1,0 +1,40 @@
+name: Apply Supabase Migrations & Policies
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Target environment'
+        required: true
+        default: 'prod'
+        type: choice
+        options:
+          - prod
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+
+      - name: Apply migrations
+        run: supabase db push --db-url "$SUPABASE_DB_URL" --file supabase/migrations
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_PROD_DB_URL }}
+
+      - name: Apply policies
+        run: |
+          if [ -d supabase/policies ]; then
+            for policy in supabase/policies/*.sql; do
+              [ -e "$policy" ] || continue
+              echo "Applying $policy"
+              supabase db execute --file "$policy" --db-url "$SUPABASE_DB_URL"
+            done
+          fi
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_PROD_DB_URL }}
+
