@@ -11,15 +11,18 @@ on:
         options:
           - prod
 
+permissions:
+  contents: read
+
 jobs:
   apply:
     runs-on: ubuntu-latest
     environment: production
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
 
       - name: Setup Supabase CLI
-        uses: supabase/setup-cli@v1
+        uses: supabase/setup-cli@b60b5899c73b63a2d2d651b1e90db8d4c9392f51 # v1.6.0
 
       - name: Apply migrations
         run: supabase db push --db-url "$SUPABASE_DB_URL" --file supabase/migrations
@@ -37,4 +40,3 @@ jobs:
           fi
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_PROD_DB_URL }}
-
