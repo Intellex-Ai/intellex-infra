@@ -114,3 +114,56 @@ create policy "user_devices_owner_only"
     for all
     using (user_id = auth.uid()::text or auth.role() = 'service_role')
     with check (user_id = auth.uid()::text or auth.role() = 'service_role');
+
+-- COMMUNICATION_MESSAGES: service-role only (system-owned delivery tracking).
+create table if not exists public.communication_messages (
+    id uuid primary key default gen_random_uuid(),
+    request_id text not null,
+    provider text not null,
+    provider_message_id text,
+    channel text not null,
+    template text,
+    recipient text,
+    subject text,
+    metadata jsonb,
+    status text not null,
+    error text,
+    created_at bigint not null default (extract(epoch from now()) * 1000)::bigint,
+    updated_at bigint not null default (extract(epoch from now()) * 1000)::bigint
+);
+
+create unique index if not exists communication_messages_request_uidx on public.communication_messages (request_id);
+create index if not exists communication_messages_provider_message_idx on public.communication_messages (provider_message_id);
+create index if not exists communication_messages_status_idx on public.communication_messages (status);
+
+alter table public.communication_messages enable row level security;
+drop policy if exists "communication_messages_service_only" on public.communication_messages;
+create policy "communication_messages_service_only"
+    on public.communication_messages
+    for all
+    using (auth.role() = 'service_role')
+    with check (auth.role() = 'service_role');
+
+-- COMMUNICATION_EVENTS: service-role only event log.
+create table if not exists public.communication_events (
+    id uuid primary key default gen_random_uuid(),
+    provider text not null,
+    message_id text,
+    request_id text,
+    status text not null,
+    event_timestamp bigint,
+    payload jsonb,
+    created_at bigint not null default (extract(epoch from now()) * 1000)::bigint
+);
+
+create index if not exists communication_events_message_idx on public.communication_events (message_id);
+create index if not exists communication_events_request_idx on public.communication_events (request_id);
+create index if not exists communication_events_status_idx on public.communication_events (status);
+
+alter table public.communication_events enable row level security;
+drop policy if exists "communication_events_service_only" on public.communication_events;
+create policy "communication_events_service_only"
+    on public.communication_events
+    for all
+    using (auth.role() = 'service_role')
+    with check (auth.role() = 'service_role');

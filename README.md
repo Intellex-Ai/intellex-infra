@@ -18,6 +18,7 @@ Supabase migrations/RLS, IaC, and environment bootstrapping consumed by the API 
 
 ## Scripts
 - `scripts/validate_policies.sh` — dry-run validation for Supabase migrations/policies (requires supabase CLI and SUPABASE_DB_URL or SUPABASE_PROJECT_ID).
+- `scripts/apply_policies.sh` — apply migrations/policies to a target project (requires supabase CLI and SUPABASE_DB_URL or SUPABASE_PROJECT_ID).
 
 ## CI / Release Flow
 - **PR validation**: `.github/workflows/validate-supabase.yml` runs `scripts/validate_policies.sh` as a dry-run against the dev Supabase project.
@@ -32,6 +33,5 @@ Supabase migrations/RLS, IaC, and environment bootstrapping consumed by the API 
 3) Run policy/migration checks in CI to block breaking changes.
 
 ## Next actions
-- Move existing `supabase/rls_edge_policies.sql` from `intellex-api` into `supabase/policies/`.
 - Add migration versioning and a validation script (against Supabase dev).
 - Wire CI to publish artifacts for downstream repos and `start-dev.sh` to consume them.
